@@ -52,10 +52,16 @@ npm run build:curriculum
   2. `harden_constraints` — walidacje długości pól tekstowych i zakresu punktów (`0 <= earned_points <= max_points`).
   3. `revoke_anon_table_privileges` — cofnięcie uprawnień SQL roli `anon` na tabelach danych użytkownika.
   4. `add_welcome_email_tracking` — tabela `user_welcome_emails` (PK `user_id`, RLS `SELECT` dla `authenticated`, `anon` odcięty) gwarantująca wysyłkę maila powitalnego raz na konto.
-- **Wdrożona Edge Function:** `send-welcome-email` (`verify_jwt: true`, `status: ACTIVE`).
-- **Zmienne lokalne:** wymagany jest nieśledzony plik `app/.env.local` (na wzór `app/.env.example`) z `VITE_SUPABASE_URL` i publicznym kluczem `sb_publishable_...`.
+- **Wdrożona Edge Function:** `send-welcome-email` (wersja `4`, `verify_jwt: true`, `status: ACTIVE`) — szablon maila bez inline `<svg>` (kafelek monogramu `M` + podpis Georgia).
+- **Auth i wysyłka maili (zweryfikowane):** Custom SMTP (Resend, `GOTRUE_RATE_LIMIT_EMAIL_SENT = 30`), sekret `RESEND_API_KEY` w *Edge Functions → Secrets* oraz szablony bez inline `<svg>` (`confirm-signup.html` i `send-welcome-email`) działają i zostały potwierdzone testową wysyłką maila.
+- **Ograniczenie przed produkcją (Resend sandbox):** dopóki nie zostanie podpięta własna zweryfikowana domena oraz sekrety `WELCOME_FROM_EMAIL` i `PUBLIC_SITE_URL`, domyślny nadawca `onboarding@resend.dev` dostarcza maile wyłącznie na adres właściciela konta Resend. W obu szablonach celowo pominięto inline `<svg>` (wycinane przez Gmail/Outlook); hostowany PNG Spajka można dodać po uruchomieniu domeny HTTPS.
+- **Zmienne lokalne:** wymagany jest nieśledzony plik `app/.env.local` (na wzór `app/.env.example`) z `VITE_SUPABASE_URL` i publicznym kluczem `VITE_SUPABASE_ANON_KEY` (`sb_publishable_...`).
 - **Bezpieczeństwo:** nigdy nie zapisuj w repozytorium `app/.env.local`, `service_role` / `sb_secret_...`, klucza `RESEND_API_KEY` ani danych OAuth Google.
 
-## 6. Ewentualne kroki ręczne w panelu Supabase (do weryfikacji przez użytkownika)
-- **Logowanie Google:** wymaga wklejenia Google OAuth `Client ID` i `Client Secret` w *Authentication → Providers → Google* (callback: `https://tanxmqaxhlscotmxsgeu.supabase.co/auth/v1/callback`) oraz ustawienia `Site URL` i `Redirect URLs` (`http://localhost:5173/**` + domena produkcyjna) w *Authentication → URL Configuration*.
-- **Maile potwierdzające i powitalne:** wklejenie `app/supabase/templates/confirm-signup.html` do *Authentication → Emails → Confirm sign up* (po włączeniu Custom SMTP) oraz dodanie sekretu `RESEND_API_KEY` (opcjonalnie `WELCOME_FROM_EMAIL` i `PUBLIC_SITE_URL`) w *Edge Functions → Secrets*.
+## 6. Na czym skończyliśmy i co dalej (handoff na kolejny komputer)
+- **Ukończone:** pełny Dział I (Chemizm życia), parser podstawy programowej 2027 (18 działów / 300 wymagań), Ściąga CKE, testy Vitest (`9/9`), integracja Supabase (schemat + RLS + Auth PKCE), autouzupełnianie formularza w `AuthPage.tsx`, `scroll-padding-top` w `index.css` oraz działające maile (potwierdzenie rejestracji + Edge Function `send-welcome-email` v4 przez Resend).
+- **Start na nowym komputerze:** `git pull` → `cd app && npm install` → odtworzenie `app/.env.local` na podstawie `app/.env.example` → `npm run dev`.
+- **Kolejne kroki do realizacji:**
+  1. Rozbudowa treści merytorycznych o kolejne działy (**Dział II–XVIII**) na podstawie `biologia/podstawa-programowa-2027.md` (notatki, ryciny SVG z `role="img"` i `clozeMode`, fiszki FSRS, zadania CKE).
+  2. Wdrożenie produkcyjne frontendu (np. Vercel / Cloudflare Pages / Netlify), a po podpięciu domeny: aktualizacja `Site URL` i `Redirect URLs` w Supabase Auth, dodanie sekretów `PUBLIC_SITE_URL` i `WELCOME_FROM_EMAIL` (zweryfikowana domena w Resend) oraz ew. podmiana monogramu `M` w mailach na hostowany PNG Spajka.
+  3. Jeśli logowanie Google ma działać na produkcji / nie było jeszcze testowane: weryfikacja Google OAuth (`Client ID` i `Client Secret` w *Authentication → Providers → Google*, callback: `https://tanxmqaxhlscotmxsgeu.supabase.co/auth/v1/callback`).
