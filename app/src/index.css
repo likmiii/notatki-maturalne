@@ -43,6 +43,7 @@
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink-primary);
+    scroll-padding-top: 64px;
   }
 
   button,
