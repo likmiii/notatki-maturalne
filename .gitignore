@@ -1,0 +1,21 @@
+# Dependencies & builds
+app/node_modules/
+app/dist/
+app/.vite/
+*.tsbuildinfo
+
+# Local secrets
+.env
+.env.local
+app/.env
+app/.env.local
+
+# OS & editor
+.DS_Store
+Thumbs.db
+
+# Heavy source media/PDFs (kept locally, excluded from Git by default)
+biologia/notatki/**/*.jpg
+biologia/arkusze-cke/**/*.pdf
+biologia/materialy-cke/*.pdf
+biologia/*.pdf
